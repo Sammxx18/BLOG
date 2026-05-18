@@ -1,60 +1,45 @@
+// controllers/blogs.js
 const Blog = require('../models/blog')
-const logger = require('../utils/logger')
 
+// Obtener todos los blogs
 const getAllBlogs = async () => {
-  try {
-    return await Blog.find({})
-  } catch (error) {
-    logger.error('Error fetching blogs:', error)
-    throw error
-  }
+  return await Blog.find({})
 }
 
-const createBlog = async (blogData) => {
-  try {
-    const blog = new Blog(blogData)
-    return await blog.save()
-  } catch (error) {
-    logger.error('Error creating blog:', error)
-    throw error
-  }
-}
-
-const deleteBlog = async (id) => {
-  try {
-    return await Blog.findByIdAndDelete(id)
-  } catch (error) {
-    logger.error('Error deleting blog:', error)
-    throw error
-  }
-}
-
-const updateBlog = async (id, blogData) => {
-  try {
-    return await Blog.findByIdAndUpdate(
-      id,
-      blogData,
-      { new: true, runValidators: true }
-    )
-  } catch (error) {
-    logger.error('Error updating blog:', error)
-    throw error
-  }
-}
-
+// Obtener un blog por ID
 const getBlogById = async (id) => {
-  try {
-    return await Blog.findById(id)
-  } catch (error) {
-    logger.error('Error fetching blog by id:', error)
-    throw error
-  }
+  return await Blog.findById(id)
+}
+
+// Crear un nuevo blog
+const createBlog = async (blogData) => {
+  const blog = new Blog({
+    title: blogData.title,
+    author: blogData.author || '',
+    url: blogData.url,
+    likes: blogData.likes !== undefined ? blogData.likes : 0
+  })
+  return await blog.save()
+}
+
+// ✅ DELETE - Eliminar un blog por ID
+const deleteBlog = async (id) => {
+  return await Blog.findByIdAndDelete(id)
+}
+
+// ✅ PUT - Actualizar un blog por ID
+const updateBlog = async (id, blogData) => {
+  return await Blog.findByIdAndUpdate(
+    id, 
+    blogData, 
+    { new: true, runValidators: true }
+  )
 }
 
 module.exports = {
   getAllBlogs,
+  getBlogById,
   createBlog,
   deleteBlog,
-  updateBlog,
-  getBlogById
+  updateBlog
 }

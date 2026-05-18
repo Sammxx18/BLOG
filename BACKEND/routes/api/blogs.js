@@ -1,63 +1,74 @@
+// routes/api/blogs.js
 const express = require('express')
 const router = express.Router()
 const blogController = require('../../controllers/blogs')
 
-// GET all blogs
-router.get('/', async (request, response, next) => {
+// GET /api/blogs
+router.get('/', async (req, res, next) => {
   try {
     const blogs = await blogController.getAllBlogs()
-    response.json(blogs)
+    res.json(blogs)
   } catch (error) {
     next(error)
   }
 })
 
-// GET blog by id
-router.get('/:id', async (request, response, next) => {
+// GET /api/blogs/:id
+router.get('/:id', async (req, res, next) => {
   try {
-    const blog = await blogController.getBlogById(request.params.id)
+    const blog = await blogController.getBlogById(req.params.id)
     if (blog) {
-      response.json(blog)
+      res.json(blog)
     } else {
-      response.status(404).json({ error: 'Blog no encontrado' })
+      res.status(404).json({ error: 'blog not found' })
     }
   } catch (error) {
     next(error)
   }
 })
 
-// POST new blog
-router.post('/', async (request, response, next) => {
+// POST /api/blogs
+router.post('/', async (req, res, next) => {
+  const { title, author, url, likes } = req.body
+
+  if (!title || !url) {
+    return res.status(400).json({ error: 'title and url are required' })
+  }
+
   try {
-    const blog = await blogController.createBlog(request.body)
-    response.status(201).json(blog)
+    const savedBlog = await blogController.createBlog({ title, author, url, likes })
+    res.status(201).json(savedBlog)
   } catch (error) {
     next(error)
   }
 })
 
-// DELETE blog
-router.delete('/:id', async (request, response, next) => {
+// ✅ DELETE /api/blogs/:id
+router.delete('/:id', async (req, res, next) => {
   try {
-    const blog = await blogController.deleteBlog(request.params.id)
-    if (blog) {
-      response.status(204).end()
+    const deletedBlog = await blogController.deleteBlog(req.params.id)
+    
+    if (deletedBlog) {
+      res.status(204).end()
     } else {
-      response.status(404).json({ error: 'Blog no encontrado' })
+      res.status(404).json({ error: 'blog not found' })
     }
   } catch (error) {
     next(error)
   }
 })
 
-// PUT update blog
-router.put('/:id', async (request, response, next) => {
+// ✅ PUT /api/blogs/:id
+router.put('/:id', async (req, res, next) => {
+  const { title, author, url, likes } = req.body
+
   try {
-    const blog = await blogController.updateBlog(request.params.id, request.body)
-    if (blog) {
-      response.json(blog)
+    const updatedBlog = await blogController.updateBlog(req.params.id, { title, author, url, likes })
+    
+    if (updatedBlog) {
+      res.json(updatedBlog)
     } else {
-      response.status(404).json({ error: 'Blog no encontrado' })
+      res.status(404).json({ error: 'blog not found' })
     }
   } catch (error) {
     next(error)
